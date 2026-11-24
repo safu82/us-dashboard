@@ -3,24 +3,24 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Rackspace Technology fell 17.7% on the 2026-11-20 session.\n\nWe read 52 separate outlets. Not one of them wrote about it.\n\nEverspin Technologies fell 16.4%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 261,
+   "text": "Navitas Semiconductor Corpor rose 20.6% on the 2026-11-23 session.\n\nWe read 73 separate outlets. Not one of them wrote about it.\n\nApplied Digital Corporation rose 20.3%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 275,
    "tickers": [
-    "RXT",
-    "MRAM"
+    "NVTS",
+    "APLD"
    ],
-   "link": "https://overnightarc.com/digest/2026-11-20/",
+   "link": "https://overnightarc.com/digest/2026-11-23/",
    "checks": [
-    "matcher healthy: 52 sources, 231 wire items",
+    "matcher healthy: 73 sources, 247 wire items",
     "mover chased individually and returned nothing",
-    "move 17.7% clears the 8% floor"
+    "move 20.6% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Fintech & Digital Payments value chain. They are not moving together.\n\nTop: Infrastructure — $FICO $FLYW $JKHY — 76/100\nBottom: Lending/BNPL — $AFRM $SEZL $UPST — 12\n\nMoney isn't moving into Fintech & Digital Payments. It's moving into parts of it.",
+   "text": "5 stages in our Fintech & Digital Payments value chain. They are not moving together.\n\nTop: Infrastructure — $FICO $FLYW $JKHY — 76/100\nBottom: Lending/BNPL — $AFRM $SEZL $UPST — 13\n\nMoney isn't moving into Fintech & Digital Payments. It's moving into parts of it.",
    "chars": 264,
    "tickers": [
     "FICO",
@@ -39,11 +39,11 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-11-20 session — momentum, not price:\n\nCHPT  84→66 (-18) on -9.4%\nSDGR  68→50 (-18) on -12.9%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 211,
+   "text": "Biggest changes in standing on the 2026-11-23 session — momentum, not price:\n\nKYMR  65→83 (+18) on +30.4%\nCAPR  71→42 (-29) on -74.7%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 212,
    "tickers": [
-    "CHPT",
-    "SDGR"
+    "KYMR",
+    "CAPR"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -57,7 +57,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (11.2pp away)",
+   "blocked": "not near the switch (7.6pp away)",
    "approved": false
   }
  ],
