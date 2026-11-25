@@ -3,31 +3,31 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Navitas Semiconductor Corpor rose 20.6% on the 2026-11-23 session.\n\nWe read 73 separate outlets. Not one of them wrote about it.\n\nApplied Digital Corporation rose 20.3%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 275,
+   "text": "Kohl's Corp. rose 19.5% on the 2026-11-24 session.\n\nWe read 81 separate outlets. Not one of them wrote about it.\n\nSoluna Holdings fell 17.9%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 247,
    "tickers": [
-    "NVTS",
-    "APLD"
+    "KSS",
+    "SLNH"
    ],
-   "link": "https://overnightarc.com/digest/2026-11-23/",
+   "link": "https://overnightarc.com/digest/2026-11-24/",
    "checks": [
-    "matcher healthy: 73 sources, 247 wire items",
+    "matcher healthy: 81 sources, 350 wire items",
     "mover chased individually and returned nothing",
-    "move 20.6% clears the 8% floor"
+    "move 19.5% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Fintech & Digital Payments value chain. They are not moving together.\n\nTop: Infrastructure — $FICO $FLYW $JKHY — 76/100\nBottom: Lending/BNPL — $AFRM $SEZL $UPST — 13\n\nMoney isn't moving into Fintech & Digital Payments. It's moving into parts of it.",
-   "chars": 264,
+   "text": "5 stages in our Food & Agriculture value chain. They are not moving together.\n\nTop: Animal Health — $ELAN $IDXX $ZTS — 93/100\nBottom: Processing & Ingredients — $ADM $BG $DAR — 30\n\nMoney isn't moving into Food & Agriculture. It's moving into parts of it.",
+   "chars": 254,
    "tickers": [
-    "FICO",
-    "FLYW",
-    "JKHY"
+    "ELAN",
+    "IDXX",
+    "ZTS"
    ],
-   "link": "https://overnightarc.com/themes/fintech/",
+   "link": "https://overnightarc.com/themes/agriculture/",
    "checks": [
     "5 scoreable stages of 5 ranked in full",
     "thin stages excluded; each kept stage has 3+ scored names",
@@ -39,11 +39,13 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-11-23 session — momentum, not price:\n\nKYMR  65→83 (+18) on +30.4%\nCAPR  71→42 (-29) on -74.7%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 212,
+   "text": "Biggest changes in standing on the 2026-11-24 session — momentum, not price:\n\nEMBC  39→66 (+27) on +40.6%\nCOGT  28→47 (+19) on +17.4%\nTXN  56→38 (-18) on -11.2%\nNXPI  73→57 (-16) on -6.5%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 266,
    "tickers": [
-    "KYMR",
-    "CAPR"
+    "EMBC",
+    "COGT",
+    "TXN",
+    "NXPI"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -57,7 +59,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (7.6pp away)",
+   "blocked": "not near the switch (8.6pp away)",
    "approved": false
   }
  ],
