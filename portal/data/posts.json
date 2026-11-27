@@ -3,33 +3,33 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Kohl's Corp. rose 19.5% on the 2026-11-24 session.\n\nWe read 81 separate outlets. Not one of them wrote about it.\n\nSoluna Holdings fell 17.9%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 247,
+   "text": "Sidus Space rose 32.0% on the 2026-11-27 session.\n\nWe read 28 separate outlets. Not one of them wrote about it.\n\nArqit Quantum Inc rose 24.6%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 248,
    "tickers": [
-    "KSS",
-    "SLNH"
+    "SIDU",
+    "ARQQ"
    ],
-   "link": "https://overnightarc.com/digest/2026-11-24/",
+   "link": "https://overnightarc.com/digest/2026-11-27/",
    "checks": [
-    "matcher healthy: 81 sources, 350 wire items",
+    "matcher healthy: 28 sources, 152 wire items",
     "mover chased individually and returned nothing",
-    "move 19.5% clears the 8% floor"
+    "move 32.0% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Food & Agriculture value chain. They are not moving together.\n\nTop: Animal Health — $ELAN $IDXX $ZTS — 93/100\nBottom: Processing & Ingredients — $ADM $BG $DAR — 30\n\nMoney isn't moving into Food & Agriculture. It's moving into parts of it.",
-   "chars": 254,
+   "text": "7 stages in our GLP-1 & Obesity value chain. They are not moving together.\n\nTop: The \"Ozempic Effect\" — $DVA $HSY $MDLZ — 76/100\nBottom: Telehealth & Access — $GDRX $HIMS $LFMD — 14\n\nMoney isn't moving into GLP-1 & Obesity. It's moving into parts of it.",
+   "chars": 253,
    "tickers": [
-    "ELAN",
-    "IDXX",
-    "ZTS"
+    "DVA",
+    "HSY",
+    "MDLZ"
    ],
-   "link": "https://overnightarc.com/themes/agriculture/",
+   "link": "https://overnightarc.com/themes/glp1/",
    "checks": [
-    "5 scoreable stages of 5 ranked in full",
+    "7 scoreable stages of 7 ranked in full",
     "thin stages excluded; each kept stage has 3+ scored names",
     "the post states k, so \"top\" and \"bottom\" cannot be read as covering stages we excluded",
     "superlatives derived from the ranking, not asserted"
@@ -39,13 +39,11 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-11-24 session — momentum, not price:\n\nEMBC  39→66 (+27) on +40.6%\nCOGT  28→47 (+19) on +17.4%\nTXN  56→38 (-18) on -11.2%\nNXPI  73→57 (-16) on -6.5%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 266,
+   "text": "Biggest changes in standing on the 2026-11-27 session — momentum, not price:\n\nVERA  39→60 (+21) on +16.5%\nINTR  14→30 (+16) on +16.9%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 212,
    "tickers": [
-    "EMBC",
-    "COGT",
-    "TXN",
-    "NXPI"
+    "VERA",
+    "INTR"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -59,7 +57,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (8.6pp away)",
+   "blocked": "not near the switch (7.3pp away)",
    "approved": false
   }
  ],
