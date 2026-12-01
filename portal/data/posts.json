@@ -3,24 +3,24 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Sidus Space rose 32.0% on the 2026-11-27 session.\n\nWe read 28 separate outlets. Not one of them wrote about it.\n\nArqit Quantum Inc rose 24.6%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 248,
+   "text": "Cable One rose 48.8% on the 2026-11-30 session.\n\nWe read 57 separate outlets. Not one of them wrote about it.\n\nASP Isotopes Inc. rose 20.3%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 246,
    "tickers": [
-    "SIDU",
-    "ARQQ"
+    "CABO",
+    "ASPI"
    ],
-   "link": "https://overnightarc.com/digest/2026-11-27/",
+   "link": "https://overnightarc.com/digest/2026-11-30/",
    "checks": [
-    "matcher healthy: 28 sources, 152 wire items",
+    "matcher healthy: 57 sources, 189 wire items",
     "mover chased individually and returned nothing",
-    "move 32.0% clears the 8% floor"
+    "move 48.8% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "7 stages in our GLP-1 & Obesity value chain. They are not moving together.\n\nTop: The \"Ozempic Effect\" — $DVA $HSY $MDLZ — 76/100\nBottom: Telehealth & Access — $GDRX $HIMS $LFMD — 14\n\nMoney isn't moving into GLP-1 & Obesity. It's moving into parts of it.",
+   "text": "7 stages in our GLP-1 & Obesity value chain. They are not moving together.\n\nTop: The \"Ozempic Effect\" — $DVA $HSY $MDLZ — 74/100\nBottom: Telehealth & Access — $GDRX $HIMS $LFMD — 12\n\nMoney isn't moving into GLP-1 & Obesity. It's moving into parts of it.",
    "chars": 253,
    "tickers": [
     "DVA",
@@ -39,11 +39,12 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-11-27 session — momentum, not price:\n\nVERA  39→60 (+21) on +16.5%\nINTR  14→30 (+16) on +16.9%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 212,
+   "text": "Biggest changes in standing on the 2026-11-30 session — momentum, not price:\n\nSMMT  9→33 (+24) on +92.0%\nLAES  18→41 (+23) on +27.0%\nMBIN  54→38 (-16) on -6.6%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 238,
    "tickers": [
-    "VERA",
-    "INTR"
+    "SMMT",
+    "LAES",
+    "MBIN"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -57,7 +58,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (7.3pp away)",
+   "blocked": "not near the switch (5.0pp away)",
    "approved": false
   }
  ],
