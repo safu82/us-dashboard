@@ -3,31 +3,30 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Soluna Holdings rose 22.9% on the 2026-12-02 session.\n\nWe read 79 separate outlets. Not one of them wrote about it.\n\nCable One rose 15.6%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 244,
+   "text": "Victoria's Secret fell 28.3% on the 2026-12-03 session.\n\nWe read 57 separate outlets. Not one of them wrote about it.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 209,
    "tickers": [
-    "SLNH",
-    "CABO"
+    "VSXY"
    ],
-   "link": "https://overnightarc.com/digest/2026-12-02/",
+   "link": "https://overnightarc.com/digest/2026-12-03/",
    "checks": [
-    "matcher healthy: 79 sources, 351 wire items",
+    "matcher healthy: 57 sources, 355 wire items",
     "mover chased individually and returned nothing",
-    "move 22.9% clears the 8% floor"
+    "move 28.3% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Food & Agriculture value chain. They are not moving together.\n\nTop: Animal Health — $ELAN $IDXX $ZTS — 87/100\nBottom: Processing & Ingredients — $ADM $BG $DAR — 28\n\nMoney isn't moving into Food & Agriculture. It's moving into parts of it.",
-   "chars": 254,
+   "text": "5 stages in our Space & Defense value chain. They are not moving together.\n\nTop: Suppliers & Electronics — $HEI $MRCY $TDG — 75/100\nBottom: Drones & Defense Tech — $AVAV $KTOS $PLTR — 16\n\nMoney isn't moving into Space & Defense. It's moving into parts of it.",
+   "chars": 258,
    "tickers": [
-    "ELAN",
-    "IDXX",
-    "ZTS"
+    "HEI",
+    "MRCY",
+    "TDG"
    ],
-   "link": "https://overnightarc.com/themes/agriculture/",
+   "link": "https://overnightarc.com/themes/space/",
    "checks": [
     "5 scoreable stages of 5 ranked in full",
     "thin stages excluded; each kept stage has 3+ scored names",
@@ -39,13 +38,13 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-12-02 session — momentum, not price:\n\nARQQ  32→62 (+30) on +20.0%\nASPI  15→43 (+28) on +51.9%\nDLX  81→59 (-22) on -12.8%\nM  59→37 (-22) on -15.4%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 264,
+   "text": "Biggest changes in standing on the 2026-12-03 session — momentum, not price:\n\nIONQ  26→54 (+28) on +20.3%\nRGTI  23→48 (+25) on +16.1%\nBLBD  61→29 (-32) on -24.2%\nHRL  69→42 (-27) on -11.6%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 267,
    "tickers": [
-    "ARQQ",
-    "ASPI",
-    "DLX",
-    "M"
+    "IONQ",
+    "RGTI",
+    "BLBD",
+    "HRL"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -59,7 +58,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (4.1pp away)",
+   "blocked": "not near the switch (5.6pp away)",
    "approved": false
   }
  ],
