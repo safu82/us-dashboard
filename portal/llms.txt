@@ -57,7 +57,7 @@ The value chains are hand-made and match no index and no fund’s holdings. Fund
 - [ICLN — iShares Global Clean Energy ETF, 100 published holdings](https://overnightarc.com/funds/icln/)
 - [IGV — iShares Expanded Tech-Software ETF, 105 published holdings](https://overnightarc.com/funds/igv/)
 - [ITA — iShares US Aerospace & Defense ETF, 50 published holdings](https://overnightarc.com/funds/ita/)
-- [IWM — iShares Russell 2000 ETF, 1694 published holdings](https://overnightarc.com/funds/iwm/)
+- [IWM — iShares Russell 2000 ETF, 1692 published holdings](https://overnightarc.com/funds/iwm/)
 - [JETS — US Global Jets ETF, 10 published holdings](https://overnightarc.com/funds/jets/)
 - [MOO — VanEck Agribusiness ETF, 10 published holdings](https://overnightarc.com/funds/moo/)
 - [NLR — VanEck Uranium and Nuclear ETF, 10 published holdings](https://overnightarc.com/funds/nlr/)

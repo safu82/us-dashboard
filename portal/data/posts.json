@@ -3,23 +3,24 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Victoria's Secret fell 28.3% on the 2026-12-03 session.\n\nWe read 57 separate outlets. Not one of them wrote about it.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 209,
+   "text": "MARA Holdings fell 12.7% on the 2026-12-04 session.\n\nWe read 59 separate outlets. Not one of them wrote about it.\n\nSoluna Holdings fell 12.5%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 248,
    "tickers": [
-    "VSXY"
+    "MARA",
+    "SLNH"
    ],
-   "link": "https://overnightarc.com/digest/2026-12-03/",
+   "link": "https://overnightarc.com/digest/2026-12-04/",
    "checks": [
-    "matcher healthy: 57 sources, 355 wire items",
+    "matcher healthy: 59 sources, 268 wire items",
     "mover chased individually and returned nothing",
-    "move 28.3% clears the 8% floor"
+    "move 12.7% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Space & Defense value chain. They are not moving together.\n\nTop: Suppliers & Electronics — $HEI $MRCY $TDG — 75/100\nBottom: Drones & Defense Tech — $AVAV $KTOS $PLTR — 16\n\nMoney isn't moving into Space & Defense. It's moving into parts of it.",
+   "text": "5 stages in our Space & Defense value chain. They are not moving together.\n\nTop: Suppliers & Electronics — $HEI $MRCY $TDG — 79/100\nBottom: Drones & Defense Tech — $AVAV $KTOS $PLTR — 18\n\nMoney isn't moving into Space & Defense. It's moving into parts of it.",
    "chars": 258,
    "tickers": [
     "HEI",
@@ -38,13 +39,12 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-12-03 session — momentum, not price:\n\nIONQ  26→54 (+28) on +20.3%\nRGTI  23→48 (+25) on +16.1%\nBLBD  61→29 (-32) on -24.2%\nHRL  69→42 (-27) on -11.6%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 267,
+   "text": "Biggest changes in standing on the 2026-12-04 session — momentum, not price:\n\nATRC  25→50 (+25) on +23.9%\nEFOR  45→63 (+18) on +6.4%\nMATW  54→39 (-15) on -1.8%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 238,
    "tickers": [
-    "IONQ",
-    "RGTI",
-    "BLBD",
-    "HRL"
+    "ATRC",
+    "EFOR",
+    "MATW"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -58,7 +58,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (5.6pp away)",
+   "blocked": "not near the switch (2.7pp away)",
    "approved": false
   }
  ],
