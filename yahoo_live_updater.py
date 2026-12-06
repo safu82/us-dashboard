@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Yahoo Finance Live Price Updater — Railway worker.
 
-Always-on worker (Procfile `worker`). During the US regular session it polls
-the Yahoo v8 chart endpoint for every held ticker plus the index/benchmark
-symbols and upserts them into `live_prices`. This replaces the old Google
+Always-on worker (Procfile `worker`). During the US regular session, pre- and
+post-market, and the overnight session (21:00-04:00 ET, from 2026-12-06) it
+polls the Yahoo v8 chart endpoint for every held ticker plus the
+index/benchmark symbols and upserts them into `live_prices`. This replaces the old Google
 Sheets + proxy-server price path.
 
 Port of the India `zerodha_rest_updater_railway.py`, minus the Zerodha auth
@@ -21,7 +22,7 @@ on Railway set them as service variables):
 import os
 import time
 import traceback
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import requests
 import pytz
@@ -48,6 +49,7 @@ et = pytz.timezone('America/New_York')
 
 POLL_REGULAR  = 15      # seconds between price cycles during regular session
 POLL_EXTENDED = 60      # slower polling during pre/post-market (thin liquidity)
+POLL_OVERNIGHT_IDLE = 300  # overnight cycle that found no overnight prints: back off
 TICKER_REFRESH = 300    # re-check holdings/transactions/paper-trades every 5 min
 PENDING_MAX_TRADING_DAYS = 2   # pending paper trades that can't fill within 2td expire
 AH_PM_ALERT_THRESHOLD = 2.0    # % move in PM/AH on a held ticker => alert
@@ -76,13 +78,20 @@ def is_market_open():
 
 
 def current_session_phase():
-    """Returns 'REGULAR' / 'PRE' / 'POST' / 'CLOSED'. Extended hours = 4-9:30 ET
-    and 16-20 ET. Weekends + overnight = CLOSED."""
+    """Returns 'REGULAR' / 'PRE' / 'POST' / 'OVERNIGHT' / 'CLOSED'.
+    Extended hours = 4-9:30 ET and 16-20 ET. From 2026-12-06 US stocks also
+    trade overnight, 21:00-04:00 ET, opening Sunday to Thursday evenings
+    (Nasdaq, NYSE Arca, Cboe EDGX, 24X). 20-21 ET, Friday night and Saturday
+    stay CLOSED."""
     now = datetime.now(et)
-    if now.weekday() >= 5:
+    wd = now.weekday()          # Mon=0 ... Sun=6
+    minutes = now.hour * 60 + now.minute
+    if minutes >= 21 * 60 and wd in (6, 0, 1, 2, 3):
+        return 'OVERNIGHT'
+    if minutes < 4 * 60 and wd in (0, 1, 2, 3, 4):
+        return 'OVERNIGHT'
+    if wd >= 5:
         return 'CLOSED'
-    h, m = now.hour, now.minute
-    minutes = h * 60 + m
     if 9 * 60 + 30 <= minutes < 16 * 60:
         return 'REGULAR'
     if 4 * 60 <= minutes < 9 * 60 + 30:
@@ -90,6 +99,12 @@ def current_session_phase():
     if 16 * 60 <= minutes < 20 * 60:
         return 'POST'
     return 'CLOSED'
+
+
+def overnight_session_start(now):
+    """21:00 ET on the evening the overnight session `now` falls in began."""
+    day = now.date() if now.hour >= 21 else now.date() - timedelta(days=1)
+    return et.localize(datetime(day.year, day.month, day.day, 21, 0))
 
 
 def get_streaming_tickers():
@@ -198,6 +213,19 @@ def fetch_quote(session, symbol):
 
             phase_now = current_session_phase()
 
+            # Overnight print: the newest bar stamped since tonight's 21:00 ET
+            # open. Only bars Yahoo actually carries count, so if Yahoo doesn't
+            # serve the overnight session this stays None and nothing changes.
+            overnight_last = None
+            if phase_now == 'OVERNIGHT':
+                start_ts = overnight_session_start(datetime.now(et)).timestamp()
+                for ts, c in zip(reversed(timestamps), reversed(closes)):
+                    if ts < start_ts:
+                        break
+                    if c is not None:
+                        overnight_last = float(c)
+                        break
+
             # Live LTP based on phase
             if phase_now == 'PRE' and today_pre is not None:
                 ltp = today_pre
@@ -220,6 +248,7 @@ def fetch_quote(session, symbol):
                 'today_regular_close': today_regular_last,  # baseline for post-market % change
                 'state': meta.get('marketState') or phase_now,
                 'regular': today_regular_last or prior_regular_last,
+                'overnight': overnight_last,
             }
         except Exception:
             continue
@@ -230,6 +259,8 @@ def fetch_and_update_prices(session, tickers, phase):
     """Fetch every ticker, upsert the batch into live_prices.
     `phase` is the local session phase (REGULAR/PRE/POST/CLOSED) used to label
     the row; pre/post prices come from Yahoo's meta when available."""
+    if phase == 'OVERNIGHT':
+        return fetch_and_update_overnight(session, tickers)
     updates = []
     now_iso = datetime.now(timezone.utc).isoformat()
     for symbol in tickers:
@@ -270,6 +301,51 @@ def fetch_and_update_prices(session, tickers, phase):
     if updates:
         supabase.table('live_prices').upsert(updates, on_conflict='ticker').execute()
     return len(updates)
+
+
+def fetch_and_update_overnight(session, tickers):
+    """OVERNIGHT phase (21:00-04:00 ET). An overnight trade belongs to the
+    NEXT trade date (exchange rule), so a row here starts a new day the way
+    pre-market does: prev_close = the last regular close, day change = the
+    overnight print against it.
+
+    Writes nothing unless Yahoo returned at least one overnight print. If
+    Yahoo doesn't carry the session, every row keeps its after-hours state
+    exactly as it did before 23/5 trading. When it does, tickers that haven't
+    traded yet are written flat at the close so the whole book reads as one
+    trade date; index symbols (^GSPC etc.) don't trade and are left alone.
+    pre/post columns aren't touched; the next PRE cycle rewrites them.
+
+    Returns the number of tickers with an overnight print."""
+    rows, traded = [], 0
+    now_iso = datetime.now(timezone.utc).isoformat()
+    for symbol in tickers:
+        q = fetch_quote(session, symbol)
+        if not q or not q.get('regular'):
+            continue
+        base = float(q['regular'])
+        on = q.get('overnight')
+        if on is None:
+            if symbol.startswith('^'):
+                continue
+            px = base
+        else:
+            traded += 1
+            px = on
+        chg = px - base
+        rows.append({
+            'ticker': symbol,
+            'price': round(px, 4),
+            'day_change': round(chg, 4),
+            'day_change_pct': round(chg / base * 100, 4) if base else 0,
+            'prev_close': round(base, 4),
+            'regular_close': round(base, 4),
+            'market_state': 'OVERNIGHT',
+            'updated_at': now_iso,
+        })
+    if traded and rows:
+        supabase.table('live_prices').upsert(rows, on_conflict='ticker').execute()
+    return traded
 
 
 # ─── Paper-trade fill + intraday stop monitor + MFE/MAE tracker ──────────
@@ -503,12 +579,14 @@ def update_paper_excursions():
 
 
 def check_ah_pm_earnings_alerts(phase):
-    """During PRE/POST phase, if any held ticker has moved >= AH_PM_ALERT_THRESHOLD
-    in extended hours vs prev regular close, INSERT into `alerts` table with
-    alert_type='earnings_reaction'. Idempotent within AH_PM_ALERT_DEDUPE_HOURS
-    via an existence check on the same (ticker, alert_type, alert_date).
+    """During PRE/POST/OVERNIGHT phase, if any held ticker has moved >=
+    AH_PM_ALERT_THRESHOLD in extended hours vs prev regular close, INSERT into
+    `alerts` table with alert_type='earnings_reaction'. Idempotent within
+    AH_PM_ALERT_DEDUPE_HOURS via an existence check on the same
+    (ticker, alert_type, alert_date). Overnight moves are dated to their trade
+    date (the next day once it's past 21:00 ET).
     """
-    if phase not in ('PRE', 'POST'):
+    if phase not in ('PRE', 'POST', 'OVERNIGHT'):
         return 0
     try:
         # Universe = real holdings only (not paper). Earnings hits matter for
@@ -521,14 +599,22 @@ def check_ah_pm_earnings_alerts(phase):
         # Pull current live_prices for held tickers
         prices_resp = (supabase.table('live_prices')
                          .select('ticker, pre_market_price, pre_market_change_pct, '
-                                 'post_market_price, post_market_change_pct, prev_close')
+                                 'post_market_price, post_market_change_pct, prev_close, '
+                                 'price, day_change_pct, market_state')
                          .in_('ticker', list(held_tickers)).execute())
 
-        today_iso = datetime.now(et).date().isoformat()
+        now_et = datetime.now(et)
+        trade_day = now_et.date() + timedelta(days=1) if (phase == 'OVERNIGHT' and now_et.hour >= 21) \
+            else now_et.date()
+        today_iso = trade_day.isoformat()
         logged = 0
         for r in (prices_resp.data or []):
             ticker = r['ticker']
-            if phase == 'PRE':
+            if phase == 'OVERNIGHT':
+                if r.get('market_state') != 'OVERNIGHT':
+                    continue
+                px = r.get('price'); chg = r.get('day_change_pct')
+            elif phase == 'PRE':
                 px = r.get('pre_market_price'); chg = r.get('pre_market_change_pct')
             else:
                 px = r.get('post_market_price'); chg = r.get('post_market_change_pct')
@@ -590,9 +676,9 @@ def main():
             now = datetime.now(et)
             phase = current_session_phase()
 
-            # Stream during regular session AND pre/post-market. Sleep only when
-            # both windows are closed (overnight + weekends). Paper-trader hooks
-            # are still gated on REGULAR phase below.
+            # Stream during regular, pre/post-market and the overnight session.
+            # Sleep only in the 20-21 ET break, Friday night and weekends.
+            # Paper-trader hooks are still gated on REGULAR phase below.
             if phase == 'CLOSED':
                 print(f'{phase} - {now:%Y-%m-%d %H:%M %Z} - waiting...')
                 time.sleep(60)
@@ -631,9 +717,9 @@ def main():
                 stopped = check_paper_stops()
                 excursions = update_paper_excursions()
 
-            # Earnings-reaction alerts on real holdings during PRE/POST hours
+            # Earnings-reaction alerts on real holdings outside regular hours
             ah_alerts = 0
-            if phase in ('PRE', 'POST') and n > 0:
+            if phase in ('PRE', 'POST', 'OVERNIGHT') and n > 0:
                 ah_alerts = check_ah_pm_earnings_alerts(phase)
 
             suffix_parts = []
@@ -646,7 +732,14 @@ def main():
 
             # Slower polling outside regular session — PM/AH liquidity is thin and
             # there's no point hammering Yahoo every 15s for sparse ticks.
-            interval = POLL_REGULAR if phase == 'REGULAR' else POLL_EXTENDED
+            # Overnight with no prints (Yahoo not carrying the session, or
+            # nothing traded yet): look again in 5 minutes, not every minute.
+            if phase == 'REGULAR':
+                interval = POLL_REGULAR
+            elif phase == 'OVERNIGHT' and n == 0:
+                interval = POLL_OVERNIGHT_IDLE
+            else:
+                interval = POLL_EXTENDED
             time.sleep(interval)
 
         except KeyboardInterrupt:

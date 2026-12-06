@@ -195,6 +195,7 @@ function sessionPhaseFromLive(live) {
         if (s === 'REGULAR') return 'REGULAR';
         if (s.startsWith('PRE')) return 'PRE';
         if (s.startsWith('POST')) return 'POST';
+        if (s === 'OVERNIGHT') return 'OVERNIGHT';   // set by our worker, 21:00-04:00 ET
         if (s === 'CLOSED') return 'CLOSED';
     }
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()).map(p => [p.type, p.value]));
@@ -206,9 +207,9 @@ function sessionPhaseFromLive(live) {
     return 'CLOSED';
 }
 
-// ── Render ───────────────────────────────────────────────────────────────
-async function render(ticker, d) {
-    const { live, snaps, fund, signals, presignals, holding, allHoldings, meta, sectorRankings, analyst, paperTrades, alerts } = d;
+// Price block: the price, change and session tag at the top of the page.
+// Shared by the first render and the live refresh below.
+function priceView(live, snaps) {
     const latest = snaps[0] || {};
     // The live worker only streams holdings + paper-trade tickers, so live_prices
     // is frozen for everything else. Trust the live tick only if it's at least as
@@ -229,6 +230,22 @@ async function render(ticker, d) {
         displayTag = latestSnapDate ? `CLOSE ${latestSnapDate.slice(5)}` : 'CLOSE';
     } else if (sessionPhase === 'PRE' && live?.pre_market_price) { displayPrice = live.pre_market_price; displayChange = live.pre_market_change_pct; displayTag = 'PM'; }
     else if (sessionPhase === 'POST' && live?.post_market_price) { displayPrice = live.post_market_price; displayChange = live.post_market_change_pct; displayTag = 'AH'; }
+    else if (sessionPhase === 'OVERNIGHT') { displayTag = 'ON'; }   // price = overnight print, change vs last close
+    return { latest, latestSnapDate, cmp, displayPrice, displayChange, displayTag };
+}
+
+function priceHtml(v) {
+    return `<div id="dd-price" class="price-big ${v.displayChange >= 0 ? 'green' : 'red'}">${fmtUsd(v.displayPrice, v.displayPrice > 100 ? 2 : 4)}${v.displayTag ? ` <span style="font-size:11px;color:var(--text2);font-weight:500">${v.displayTag}</span>` : ''}</div>
+                <div id="dd-change" style="font-size:13px;margin-top:2px" class="${v.displayChange >= 0 ? 'green' : 'red'}">
+                    ${v.displayChange != null ? (v.displayChange >= 0 ? '+' : '') + N(v.displayChange, 2) + '%' : ''}
+                </div>`;
+}
+
+// ── Render ───────────────────────────────────────────────────────────────
+async function render(ticker, d) {
+    const { live, snaps, fund, signals, presignals, holding, allHoldings, meta, sectorRankings, analyst, paperTrades, alerts } = d;
+    const pv = priceView(live, snaps);
+    const { latest, latestSnapDate, cmp } = pv;
 
     // 52W high distance + ATH distance
     const high52w = latest.high_52w;
@@ -316,11 +333,8 @@ async function render(ticker, d) {
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${badges.join('')}</div>
         </div>
         <div style="display:flex;align-items:center;gap:14px">
-            <div style="text-align:right">
-                <div class="price-big ${displayChange >= 0 ? 'green' : 'red'}">${fmtUsd(displayPrice, displayPrice > 100 ? 2 : 4)}${displayTag ? ` <span style="font-size:11px;color:var(--text2);font-weight:500">${displayTag}</span>` : ''}</div>
-                <div style="font-size:13px;margin-top:2px" class="${displayChange >= 0 ? 'green' : 'red'}">
-                    ${displayChange != null ? (displayChange >= 0 ? '+' : '') + N(displayChange, 2) + '%' : ''}
-                </div>
+            <div id="dd-price-block" style="text-align:right">
+                ${priceHtml(pv)}
             </div>
             <a class="btn-chart" href="https://www.tradingview.com/chart/?symbol=${ticker}" target="_blank">↗ TV</a>
             <a class="btn-back" href="index.html">← Back</a>
@@ -873,6 +887,38 @@ function renderTipRanksBlock(a, cmp) {
     </div>`;
 }
 
+// ── Live price refresh ───────────────────────────────────────────────────
+// Re-reads this ticker's live_prices row every 60s while a US session is on
+// (04:00-20:00 ET weekdays, plus the overnight session 21:00-04:00 opening
+// Sun-Thu evenings) and repaints only the price block, so the rest of the
+// page (charts, scroll) is left alone. Paused while the tab is hidden.
+function inPriceSession() {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()).map(p => [p.type, p.value]));
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday);
+    const mins = (parseInt(parts.hour) % 24) * 60 + parseInt(parts.minute);
+    if (day >= 1 && day <= 5 && mins >= 4 * 60 && mins < 20 * 60) return true;
+    if (mins >= 21 * 60 && day >= 0 && day <= 4) return true;
+    if (mins < 4 * 60 && day >= 1 && day <= 5) return true;
+    return false;
+}
+
+function startLivePriceRefresh(ticker, snaps) {
+    let last = Date.now();
+    const tick = async () => {
+        if (document.hidden || !inPriceSession()) return;
+        last = Date.now();
+        try {
+            const { data: live } = await sb.from('live_prices').select('*').eq('ticker', ticker).maybeSingle();
+            const block = document.getElementById('dd-price-block');
+            if (live && block) block.innerHTML = priceHtml(priceView(live, snaps));
+        } catch (e) { console.warn('live price refresh failed', e); }
+    };
+    setInterval(tick, 60000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - last > 60000) tick();
+    });
+}
+
 // ── Main ─────────────────────────────────────────────────────────────────
 (async function main() {
     const ticker = getTicker();
@@ -887,6 +933,7 @@ function renderTipRanksBlock(a, cmp) {
             return;
         }
         await render(ticker, d);
+        startLivePriceRefresh(ticker, d.snaps);
     } catch (e) {
         console.error(e);
         document.getElementById('root').innerHTML = `<div class="loading"><div style="font-size:24px">❌</div><div>Error loading deep dive.<br><code>${e.message}</code></div></div>`;
