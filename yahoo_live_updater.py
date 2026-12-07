@@ -4,7 +4,9 @@
 Always-on worker (Procfile `worker`). During the US regular session, pre- and
 post-market, and the overnight session (21:00-04:00 ET, from 2026-12-06) it
 polls the Yahoo v8 chart endpoint for every held ticker plus the
-index/benchmark symbols and upserts them into `live_prices`. This replaces the old Google
+index/benchmark symbols and upserts them into `live_prices`. Overnight trades
+aren't on the chart endpoint, so in that session prices come from Yahoo's
+websocket stream instead (yahoo_stream.py). This replaces the old Google
 Sheets + proxy-server price path.
 
 Port of the India `zerodha_rest_updater_railway.py`, minus the Zerodha auth
@@ -36,6 +38,7 @@ from paper_trader import (
     SLIPPAGE_BPS, STOP_ATR_MULT,
     size_position, trading_days_between, to_float, to_int,
 )
+from yahoo_stream import PriceStream
 
 load_dotenv()
 
@@ -248,6 +251,10 @@ def fetch_quote(session, symbol):
                 'today_regular_close': today_regular_last,  # baseline for post-market % change
                 'state': meta.get('marketState') or phase_now,
                 'regular': today_regular_last or prior_regular_last,
+                # Yahoo's official last close. Outside the regular session this
+                # is the closing-auction price, which the last 1m bar (above)
+                # can miss by a few cents; overnight change is measured from it.
+                'official_close': float(meta_reg) if meta_reg else None,
                 'overnight': overnight_last,
             }
         except Exception:
@@ -255,12 +262,12 @@ def fetch_quote(session, symbol):
     return None
 
 
-def fetch_and_update_prices(session, tickers, phase):
+def fetch_and_update_prices(session, tickers, phase, stream=None):
     """Fetch every ticker, upsert the batch into live_prices.
     `phase` is the local session phase (REGULAR/PRE/POST/CLOSED) used to label
     the row; pre/post prices come from Yahoo's meta when available."""
     if phase == 'OVERNIGHT':
-        return fetch_and_update_overnight(session, tickers)
+        return fetch_and_update_overnight(session, tickers, stream)
     updates = []
     now_iso = datetime.now(timezone.utc).isoformat()
     for symbol in tickers:
@@ -303,7 +310,7 @@ def fetch_and_update_prices(session, tickers, phase):
     return len(updates)
 
 
-def fetch_and_update_overnight(session, tickers):
+def fetch_and_update_overnight(session, tickers, stream=None):
     """OVERNIGHT phase (21:00-04:00 ET). An overnight trade belongs to the
     NEXT trade date (exchange rule), so a row here starts a new day the way
     pre-market does: prev_close = the last regular close, day change = the
@@ -316,15 +323,24 @@ def fetch_and_update_overnight(session, tickers):
     trade date; index symbols (^GSPC etc.) don't trade and are left alone.
     pre/post columns aren't touched; the next PRE cycle rewrites them.
 
+    Overnight prints come from Yahoo's websocket stream (`stream`, see
+    yahoo_stream.py) because the chart endpoint doesn't carry them; a chart
+    bar stamped after 21:00 ET is still used if Yahoo ever starts serving one.
+    The chart call is still made per ticker for the base: the official last
+    close, falling back to the last regular 1m bar.
+
     Returns the number of tickers with an overnight print."""
     rows, traded = [], 0
     now_iso = datetime.now(timezone.utc).isoformat()
+    since = overnight_session_start(datetime.now(et)).timestamp()
+    ticks = stream.latest(since) if stream is not None else {}
     for symbol in tickers:
         q = fetch_quote(session, symbol)
-        if not q or not q.get('regular'):
+        if not q or not (q.get('official_close') or q.get('regular')):
             continue
-        base = float(q['regular'])
-        on = q.get('overnight')
+        base = float(q.get('official_close') or q['regular'])
+        tick = ticks.get(symbol)
+        on = tick['price'] if tick else q.get('overnight')
         if on is None:
             if symbol.startswith('^'):
                 continue
@@ -670,11 +686,21 @@ def main():
     tickers = None
     last_session_date = None
     last_ticker_refresh = 0.0
+    # Overnight prices only exist on Yahoo's websocket, so it runs during the
+    # OVERNIGHT phase only and is shut at 04:00 ET, when the chart endpoint
+    # takes over again with pre-market bars.
+    stream = PriceStream()
+    stream_on = False
 
     while True:
         try:
             now = datetime.now(et)
             phase = current_session_phase()
+
+            if stream_on and phase != 'OVERNIGHT':
+                stream.stop()
+                stream_on = False
+                print('stream: stopped (overnight session over)')
 
             # Stream during regular, pre/post-market and the overnight session.
             # Sleep only in the 20-21 ET break, Friday night and weekends.
@@ -707,7 +733,15 @@ def main():
                     tickers = refreshed
                 last_ticker_refresh = time.time()
 
-            n = fetch_and_update_prices(session, tickers, phase)
+            if phase == 'OVERNIGHT':
+                stream.start(tickers)      # no-op restart; keeps subscriptions current
+                if not stream_on:
+                    stream_on = True
+                    # Give the first ticks a moment to arrive before writing.
+                    time.sleep(10)
+
+            n = fetch_and_update_prices(session, tickers, phase,
+                                        stream if phase == 'OVERNIGHT' else None)
 
             # Paper-trader functions: REGULAR phase ONLY (India parity — algo
             # never acts on PM/AH prices, those are display-only on the dashboard).
