@@ -270,9 +270,29 @@ def fetch_and_update_prices(session, tickers, phase, stream=None):
         return fetch_and_update_overnight(session, tickers, stream)
     updates = []
     now_iso = datetime.now(timezone.utc).isoformat()
+    carry = overnight_rows_to_carry() if phase == 'PRE' else {}
     for symbol in tickers:
         q = fetch_quote(session, symbol)
         if not q:
+            continue
+        # 04:00 ET handover: until a ticker's first pre-market bar, keep the
+        # overnight print it closed the night on rather than dropping back to
+        # yesterday's close. Same trade date, so nothing about the day changes.
+        if phase == 'PRE' and q.get('pre') is None and symbol in carry:
+            o = carry[symbol]
+            updates.append({
+                'ticker': symbol,
+                'price': o['price'],
+                'day_change': o['day_change'],
+                'day_change_pct': o['day_change_pct'],
+                'prev_close': o['prev_close'],
+                'regular_close': o['regular_close'],
+                'volume': q['volume'],
+                'pre_market_price': None, 'pre_market_change_pct': None,
+                'post_market_price': None, 'post_market_change_pct': None,
+                'market_state': 'OVERNIGHT',
+                'updated_at': now_iso,
+            })
             continue
         day_change = q['price'] - q['prev_close']
         day_change_pct = (day_change / q['prev_close'] * 100) if q['prev_close'] else 0
@@ -308,6 +328,23 @@ def fetch_and_update_prices(session, tickers, phase, stream=None):
     if updates:
         supabase.table('live_prices').upsert(updates, on_conflict='ticker').execute()
     return len(updates)
+
+
+def overnight_rows_to_carry():
+    """Rows the overnight session that ended at 04:00 ET actually traded:
+    {ticker: row}. Flat rows (no overnight print) are left out, since
+    reverting those to the close changes nothing."""
+    since = overnight_session_start(datetime.now(et)).astimezone(timezone.utc).isoformat()
+    try:
+        rows = (supabase.table('live_prices')
+                .select('ticker, price, day_change, day_change_pct, prev_close, regular_close')
+                .eq('market_state', 'OVERNIGHT').gte('updated_at', since)
+                .execute().data or [])
+    except Exception as e:
+        print(f'WARN: could not read overnight rows: {e}')
+        return {}
+    return {r['ticker']: r for r in rows
+            if r.get('price') is not None and r.get('day_change') not in (None, 0)}
 
 
 def fetch_and_update_overnight(session, tickers, stream=None):
