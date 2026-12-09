@@ -3,25 +3,25 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "MARA Holdings fell 12.7% on the 2026-12-04 session.\n\nWe read 59 separate outlets. Not one of them wrote about it.\n\nSoluna Holdings fell 12.5%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 248,
+   "text": "Xanadu Quantum Technologies  fell 11.7% on the 2026-12-08 session.\n\nWe read 67 separate outlets. Not one of them wrote about it.\n\nAppLovin rose 11.4%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 256,
    "tickers": [
-    "MARA",
-    "SLNH"
+    "XNDU",
+    "APP"
    ],
-   "link": "https://overnightarc.com/digest/2026-12-04/",
+   "link": "https://overnightarc.com/digest/2026-12-08/",
    "checks": [
-    "matcher healthy: 59 sources, 268 wire items",
+    "matcher healthy: 67 sources, 280 wire items",
     "mover chased individually and returned nothing",
-    "move 12.7% clears the 8% floor"
+    "move 11.7% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Space & Defense value chain. They are not moving together.\n\nTop: Suppliers & Electronics — $HEI $MRCY $TDG — 79/100\nBottom: Drones & Defense Tech — $AVAV $KTOS $PLTR — 18\n\nMoney isn't moving into Space & Defense. It's moving into parts of it.",
-   "chars": 258,
+   "text": "5 stages in our Space & Defense value chain. They are not moving together.\n\nTop: Suppliers & Electronics — $HEI $MRCY $TDG — 86/100\nBottom: Satellites & Earth Data — $ASTS $BKSY $IRDM — 23\n\nMoney isn't moving into Space & Defense. It's moving into parts of it.",
+   "chars": 260,
    "tickers": [
     "HEI",
     "MRCY",
@@ -39,12 +39,13 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-12-04 session — momentum, not price:\n\nATRC  25→50 (+25) on +23.9%\nEFOR  45→63 (+18) on +6.4%\nMATW  54→39 (-15) on -1.8%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 238,
+   "text": "Biggest changes in standing on the 2026-12-08 session — momentum, not price:\n\nWLY  26→50 (+24) on +13.3%\nZM  44→61 (+17) on +7.6%\nCOGT  97→75 (-22) on -31.9%\nALGT  72→52 (-20) on -5.1%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 263,
    "tickers": [
-    "ATRC",
-    "EFOR",
-    "MATW"
+    "WLY",
+    "ZM",
+    "COGT",
+    "ALGT"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -58,7 +59,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (2.7pp away)",
+   "blocked": "not near the switch (5.8pp away)",
    "approved": false
   }
  ],
