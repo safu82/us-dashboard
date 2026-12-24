@@ -271,10 +271,23 @@ def fetch_and_update_prices(session, tickers, phase, stream=None):
     updates = []
     now_iso = datetime.now(timezone.utc).isoformat()
     carry = overnight_rows_to_carry() if phase == 'PRE' else {}
+    # Yahoo's chart endpoint can lag the extended session by hours (on
+    # 24 Dec 2026 it had no bars at all for the day at 08:30 ET), so a stream
+    # tick stamped inside the current PRE/POST window fills in the price.
+    ticks = {}
+    if stream is not None and phase in ('PRE', 'POST'):
+        now_et = datetime.now(et)
+        start_h = 4 if phase == 'PRE' else 16
+        ticks = stream.latest(now_et.replace(hour=start_h, minute=0, second=0,
+                                             microsecond=0).timestamp())
     for symbol in tickers:
         q = fetch_quote(session, symbol)
         if not q:
             continue
+        tick = ticks.get(symbol)
+        if tick:   # the stream's tick is the newest print there is
+            q['pre' if phase == 'PRE' else 'post'] = tick['price']
+            q['price'] = tick['price']
         # 04:00 ET handover: until a ticker's first pre-market bar, keep the
         # overnight print it closed the night on rather than dropping back to
         # yesterday's close. Same trade date, so nothing about the day changes.
@@ -723,21 +736,22 @@ def main():
     tickers = None
     last_session_date = None
     last_ticker_refresh = 0.0
-    # Overnight prices only exist on Yahoo's websocket, so it runs during the
-    # OVERNIGHT phase only and is shut at 04:00 ET, when the chart endpoint
-    # takes over again with pre-market bars.
+    # Overnight prices only exist on Yahoo's websocket, and the chart endpoint
+    # can lag pre/post-market by hours, so the stream runs through every
+    # extended phase and is shut for the regular session and the closed hours.
     stream = PriceStream()
     stream_on = False
+    STREAM_PHASES = ('PRE', 'POST', 'OVERNIGHT')
 
     while True:
         try:
             now = datetime.now(et)
             phase = current_session_phase()
 
-            if stream_on and phase != 'OVERNIGHT':
+            if stream_on and phase not in STREAM_PHASES:
                 stream.stop()
                 stream_on = False
-                print('stream: stopped (overnight session over)')
+                print('stream: stopped (extended session over)')
 
             # Stream during regular, pre/post-market and the overnight session.
             # Sleep only in the 20-21 ET break, Friday night and weekends.
@@ -770,7 +784,7 @@ def main():
                     tickers = refreshed
                 last_ticker_refresh = time.time()
 
-            if phase == 'OVERNIGHT':
+            if phase in STREAM_PHASES:
                 stream.start(tickers)      # no-op restart; keeps subscriptions current
                 if not stream_on:
                     stream_on = True
@@ -778,7 +792,7 @@ def main():
                     time.sleep(10)
 
             n = fetch_and_update_prices(session, tickers, phase,
-                                        stream if phase == 'OVERNIGHT' else None)
+                                        stream if phase in STREAM_PHASES else None)
 
             # Paper-trader functions: REGULAR phase ONLY (India parity — algo
             # never acts on PM/AH prices, those are display-only on the dashboard).
