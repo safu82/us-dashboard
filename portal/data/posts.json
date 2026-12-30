@@ -3,24 +3,23 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Soluna Holdings rose 13.3% on the 2026-12-24 session.\n\nWe read 53 separate outlets. Not one of them wrote about it.\n\nXanadu Quantum Technologies  rose 12.4%. Also nothing.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 263,
+   "text": "Rezolve AI PLC fell 8.2% on the 2026-12-29 session.\n\nWe read 45 separate outlets. Not one of them wrote about it.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 205,
    "tickers": [
-    "SLNH",
-    "XNDU"
+    "RZLV"
    ],
-   "link": "https://overnightarc.com/digest/2026-12-24/",
+   "link": "https://overnightarc.com/digest/2026-12-29/",
    "checks": [
-    "matcher healthy: 53 sources, 197 wire items",
+    "matcher healthy: 45 sources, 151 wire items",
     "mover chased individually and returned nothing",
-    "move 13.3% clears the 8% floor"
+    "move 8.2% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Genomics & Precision Medicine value chain. They are not moving together.\n\nTop: Sequencing — $ILMN $PACB $TXG — 85/100\nBottom: Gene Editing — $BEAM $CRSP $EDIT — 24\n\nMoney isn't moving into Genomics & Precision Medicine. It's moving into parts of it.",
+   "text": "5 stages in our Genomics & Precision Medicine value chain. They are not moving together.\n\nTop: Sequencing — $ILMN $PACB $TXG — 89/100\nBottom: Gene Editing — $BEAM $CRSP $EDIT — 24\n\nMoney isn't moving into Genomics & Precision Medicine. It's moving into parts of it.",
    "chars": 265,
    "tickers": [
     "ILMN",
@@ -39,12 +38,11 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-12-24 session — momentum, not price:\n\nONDS  54→69 (+15) on +10.0%\nLAES  89→74 (-15) on -2.9%\nVKTX  67→52 (-15) on +2.3%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 238,
+   "text": "Biggest changes in standing on the 2026-12-29 session — momentum, not price:\n\nCRML  36→61 (+25) on +19.1%\nEVGO  44→59 (+15) on +2.1%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 211,
    "tickers": [
-    "ONDS",
-    "LAES",
-    "VKTX"
+    "CRML",
+    "EVGO"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -58,7 +56,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (-1.6pp away)",
+   "blocked": "not near the switch (1.2pp away)",
    "approved": false
   }
  ],
