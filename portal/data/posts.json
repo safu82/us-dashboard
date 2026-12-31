@@ -3,23 +3,23 @@
   {
    "type": "no_coverage",
    "auto": true,
-   "text": "Rezolve AI PLC fell 8.2% on the 2026-12-29 session.\n\nWe read 45 separate outlets. Not one of them wrote about it.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
-   "chars": 205,
+   "text": "Dream Finders Homes fell 8.3% on the 2026-12-30 session.\n\nWe read 55 separate outlets. Not one of them wrote about it.\n\nThe biggest movers are often the least covered — general market feeds don't push mid-caps.",
+   "chars": 210,
    "tickers": [
-    "RZLV"
+    "DFH"
    ],
-   "link": "https://overnightarc.com/digest/2026-12-29/",
+   "link": "https://overnightarc.com/digest/2026-12-30/",
    "checks": [
-    "matcher healthy: 45 sources, 151 wire items",
+    "matcher healthy: 55 sources, 195 wire items",
     "mover chased individually and returned nothing",
-    "move 8.2% clears the 8% floor"
+    "move 8.3% clears the 8% floor"
    ],
    "approved": true
   },
   {
    "type": "chain",
    "auto": true,
-   "text": "5 stages in our Genomics & Precision Medicine value chain. They are not moving together.\n\nTop: Sequencing — $ILMN $PACB $TXG — 89/100\nBottom: Gene Editing — $BEAM $CRSP $EDIT — 24\n\nMoney isn't moving into Genomics & Precision Medicine. It's moving into parts of it.",
+   "text": "5 stages in our Genomics & Precision Medicine value chain. They are not moving together.\n\nTop: Sequencing — $ILMN $PACB $TXG — 90/100\nBottom: Gene Editing — $BEAM $CRSP $EDIT — 24\n\nMoney isn't moving into Genomics & Precision Medicine. It's moving into parts of it.",
    "chars": 265,
    "tickers": [
     "ILMN",
@@ -38,11 +38,12 @@
   {
    "type": "standing",
    "auto": false,
-   "text": "Biggest changes in standing on the 2026-12-29 session — momentum, not price:\n\nCRML  36→61 (+25) on +19.1%\nEVGO  44→59 (+15) on +2.1%\n\nA big move and a change in position are different things. This is the second.",
-   "chars": 211,
+   "text": "Biggest changes in standing on the 2026-12-30 session — momentum, not price:\n\nBLNK  15→31 (+16) on +10.1%\nNUAI  89→71 (-18) on -16.5%\nELVN  51→36 (-15) on -7.4%\n\nA big move and a change in position are different things. This is the second.",
+   "chars": 239,
    "tickers": [
-    "CRML",
-    "EVGO"
+    "BLNK",
+    "NUAI",
+    "ELVN"
    ],
    "link": "https://overnightarc.com/",
    "checks": [
@@ -56,7 +57,7 @@
    "type": "regime",
    "auto": false,
    "text": null,
-   "blocked": "not near the switch (1.2pp away)",
+   "blocked": "not near the switch (3.0pp away)",
    "approved": false
   }
  ],
